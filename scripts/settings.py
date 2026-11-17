@@ -23,6 +23,7 @@ OPTIONS = {
     "BACKUP_SCHEDULE": ("Schedule (five cron fields)", "text", "0 3 * * *"),
     "BACKUP_TIMEZONE": ("Backup time zone (IANA)", "text", "UTC"),
     "BACKUP_RETENTION_DAYS": ("Retention (days)", "number", "7"),
+    "BACKUP_MAX_COUNT": ("Maximum backups (0 = unlimited)", "number", "0"),
 }
 SCHEDULE_FIELDS = ("BACKUP_ENABLED", "BACKUP_SCHEDULE", "BACKUP_TIMEZONE")
 
@@ -69,6 +70,9 @@ def validate_options(options):
     retention = options["BACKUP_RETENTION_DAYS"]
     if not re.fullmatch(r"[0-9]{1,5}", retention) or not 1 <= int(retention) <= 36500:
         raise ValueError("Retention must be between 1 and 36500 days.")
+    maximum = options["BACKUP_MAX_COUNT"]
+    if not re.fullmatch(r"[0-9]{1,5}", maximum) or not 0 <= int(maximum) <= 36500:
+        raise ValueError("Maximum backups must be between 0 (unlimited) and 36500.")
     try:
         ZoneInfo(options["BACKUP_TIMEZONE"])
     except (ZoneInfoNotFoundError, ValueError):

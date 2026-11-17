@@ -15,6 +15,7 @@ STATE_DIR="${STATE_DIR:-/var/lib/anki}"
 umask 077
 DATA_DIR="${SYNC_BASE:-/data}"
 RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-7}"
+MAX_COUNT="${BACKUP_MAX_COUNT:-0}"
 TIMESTAMP=$(date -u +%Y%m%d_%H%M%S_%N)
 BACKUP_FILE="anki_backup_${TIMESTAMP}.tar.gz"
 
@@ -51,11 +52,8 @@ mv -- "$ARCHIVE" "$ARCHIVE_PATH"
 BACKUP_SIZE=$(du -sh "${BACKUP_DIR}/${BACKUP_FILE}" | cut -f1)
 log "Backup created: $BACKUP_FILE ($BACKUP_SIZE)"
 
-log "Cleaning up backups older than $RETENTION_DAYS days..."
-DELETED_COUNT=$(find "$BACKUP_DIR" -maxdepth 1 -regextype posix-extended -type f \
-    -regex '.*/(anki_backup|pre_restore)_[0-9]{8}_[0-9]{6}(_[0-9]{9})?\.tar\.gz' \
-    -mmin "+$(( 10#$RETENTION_DAYS * 1440 ))" -delete -print | wc -l)
-log "Deleted $DELETED_COUNT old local backup(s)"
+log "Cleaning up backups (retention: $RETENTION_DAYS days, maximum: $MAX_COUNT, 0 = unlimited)..."
+python3 /usr/local/bin/backup_retention.py
 
 BACKUP_COUNT=$(find "$BACKUP_DIR" -maxdepth 1 -type f -name "anki_backup_*.tar.gz" | wc -l)
 TOTAL_SIZE=$(du -sh "$BACKUP_DIR" 2>/dev/null | cut -f1 || echo "unknown")

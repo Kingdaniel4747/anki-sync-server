@@ -707,13 +707,37 @@ async function loadBackups(){
     }catch(e){}
 }
 
-async function deleteBackup(n){
-    if(!confirm('Delete backup '+n+'?'))return;
+function deleteBackup(n){
+    const dialog=document.getElementById('delete-backup-dialog');
+    dialog.dataset.filename=n;
+    document.getElementById('delete-backup-name').textContent=n;
+    document.getElementById('delete-backup-error').hidden=true;
+    dialog.showModal();
+}
+
+async function confirmDeleteBackup(){
+    const dialog=document.getElementById('delete-backup-dialog');
+    const btn=document.getElementById('delete-backup-confirm');
+    const cancel=document.getElementById('delete-backup-cancel');
+    const error=document.getElementById('delete-backup-error');
+    if(btn.disabled || !dialog.open)return;
+    btn.disabled=true;cancel.disabled=true;btn.textContent='Deleting...';
+    error.hidden=true;
+    const preventCancel=event=>event.preventDefault();
+    dialog.addEventListener('cancel',preventCancel);
     try{
-        const r=await fetch('/api/backups/delete/'+encodeURIComponent(n),{method:'POST',headers:{'X-CSRF-Token':csrfToken}});
+        const r=await fetch('/api/backups/delete/'+encodeURIComponent(dialog.dataset.filename),{method:'POST',headers:{'X-CSRF-Token':csrfToken}});
         const d=await r.json();
-        if(d.success)loadBackups();else alert(d.error||'Failed');
-    }catch(e){alert('Failed to delete');}
+        if(!r.ok || !d.success)throw new Error(d.error||'Failed to delete backup.');
+        dialog.close();
+        loadBackups();refreshAll();
+    }catch(e){
+        error.textContent=e.message||'Failed to delete backup.';
+        error.hidden=false;
+    }finally{
+        btn.disabled=false;cancel.disabled=false;btn.textContent='Delete backup';
+        dialog.removeEventListener('cancel',preventCancel);
+    }
 }
 
 async function createBackup(){

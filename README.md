@@ -39,6 +39,8 @@ Sichere die Anki-Sammlung auf deinem Gerät zuerst. Melde dich mit dem neuen Ser
 
 ## Backups
 
+Mit **Maximum backups** begrenzt du die Anzahl gespeicherter Sicherungen; **0** bedeutet unbegrenzt. Nach jedem erfolgreichen Backup werden abgelaufene Sicherungen und danach die ältesten überzähligen Archive gelöscht. Die Aufbewahrungsdauer in Tagen gilt weiterhin; auch Pre-Restore-Backups zählen zum Limit. Änderungen greifen beim nächsten erfolgreichen Backup. Manuelles Löschen wird in einem eigenen Dialog mit dem Dateinamen bestätigt.
+
 Aktiviere im Tab **Backups** die automatischen Backups und stelle Zeit, Zeitzone und Aufbewahrung ein. Wenn du den bisherigen Rhythmus übernehmen möchtest, wähle täglich um **22:00 Uhr**, **Europe/Berlin** und **7 Tage**. Mit **Create backup now** kannst du jederzeit eine Sicherung anstoßen. Während der lokalen Kopie pausiert der Anki-Sync. Beim Packen und Speichern auf dem Backup-Laufwerk läuft der Sync wieder. Unter **Logs → Backup** siehst du den Verlauf.
 
 Der Zielordner steht direkt in der Compose-Datei. Für einen anderen Speicher änderst du den Pfad links von **:/backups**. Sichere **./data/config** separat, wenn du auch Konten und Einstellungen wiederherstellen möchtest. Entpacke bei einer Wiederherstellung dein Archiv in einen neuen Ordner und ändere den Quellpfad links von **:/data**.

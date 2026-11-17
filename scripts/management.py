@@ -240,7 +240,7 @@ def register(app):
         try:
             if action == "options":
                 save_options(request.form)
-                flash("Backup schedule saved.", "ok")
+                flash("Backup settings saved.", "ok")
             elif action == "admin":
                 with settings.edit() as state:
                     admin = state["admin"]

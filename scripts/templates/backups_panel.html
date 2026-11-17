@@ -6,7 +6,7 @@
         {% else %}
         {{ label }}
         <input name="{{ key }}" type="{{ kind }}" value="{{ options[key] }}"
-               {% if kind == "number" %}min="1" max="36500" required{% endif %}
+               {% if kind == "number" %}min="{{ 0 if key == 'BACKUP_MAX_COUNT' else 1 }}" max="36500" step="1" required{% endif %}
                class="block w-full mt-1 px-3 py-2 bg-transparent border border-slate-500 rounded-lg">
         {% endif %}
     </label>
@@ -43,10 +43,25 @@
             <div data-modes="custom">{{ field("BACKUP_SCHEDULE") }}</div>
             {{ field("BACKUP_TIMEZONE") }}
             {{ field("BACKUP_RETENTION_DAYS") }}
+            {{ field("BACKUP_MAX_COUNT") }}
         </div>
-        <button class="mt-4 px-4 py-2 rounded-lg bg-blue-600 text-sm text-white">Save backup schedule</button>
+        <p class="mt-3 text-sm text-slate-500">After each successful backup, expired backups are removed and the oldest backups above the maximum are deleted. Includes pre-restore backups.</p>
+        <button class="mt-4 px-4 py-2 rounded-lg bg-blue-600 text-sm text-white">Save backup settings</button>
     </form>
 </section>
+<dialog id="delete-backup-dialog" aria-labelledby="delete-backup-title" aria-describedby="delete-backup-description"
+        class="card bg-slate-800 rounded-xl p-5 m-auto w-full max-w-lg backdrop:bg-black/60" style="color: inherit">
+    <h2 id="delete-backup-title" class="text-lg font-semibold mb-3">Delete backup?</h2>
+    <p id="delete-backup-description" class="text-sm mb-3">This backup will be permanently deleted. This cannot be undone.</p>
+    <p id="delete-backup-name" class="font-mono text-sm break-all mb-4"></p>
+    <p id="delete-backup-error" role="alert" class="text-sm text-red-400 mb-4" hidden></p>
+    <div class="flex justify-end gap-3">
+        <button id="delete-backup-cancel" type="button" autofocus onclick="document.getElementById('delete-backup-dialog').close()"
+                class="px-4 py-2 rounded-lg bg-slate-700 text-sm text-white">Cancel</button>
+        <button id="delete-backup-confirm" type="button" onclick="confirmDeleteBackup()"
+                class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-sm text-white">Delete backup</button>
+    </div>
+</dialog>
 <section class="card bg-slate-800 rounded-xl p-5">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 class="text-lg font-semibold">Backup files</h2>
